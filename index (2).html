@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tu Nombre · Animadora 2D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=DM+Sans:wght@300;400&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f8f7f3;
+      --ink: #191917;
+      --muted: #9a9890;
+      --accent: #c8623a;
+      --border: #e2ddd6;
+      --sidebar-w: 220px;
+      --gap: 12px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+    }
+
+    /* ───── SIDEBAR ───── */
+    .sidebar {
+      position: fixed;
+      top: 0; left: 0;
+      width: var(--sidebar-w);
+      height: 100vh;
+      padding: 44px 24px 36px;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--border);
+      background: var(--bg);
+      z-index: 10;
+      overflow-y: auto;
+    }
+
+    .name {
+      font-family: 'EB Garamond', serif;
+      font-size: 1.9rem;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      margin-bottom: 5px;
+    }
+
+    .role {
+      font-size: 0.62rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 36px;
+    }
+
+    .nav { list-style: none; margin-bottom: 32px; }
+    .nav li + li { margin-top: 5px; }
+    .nav a {
+      text-decoration: none;
+      font-size: 0.65rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      transition: color .2s;
+    }
+    .nav a:hover { color: var(--ink); }
+
+    .rule { width: 24px; height: 1px; background: var(--border); margin: 14px 0; }
+
+    .label {
+      font-size: 0.58rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .bio {
+      font-size: 0.78rem;
+      line-height: 1.75;
+      color: var(--ink);
+      margin-bottom: 28px;
+    }
+
+    .contacts { list-style: none; margin-bottom: 28px; }
+    .contacts li + li { margin-top: 6px; }
+    .contacts a {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: color .2s;
+    }
+    .contacts a:hover { color: var(--ink); }
+    .contacts svg { width: 12px; height: 12px; flex-shrink: 0; }
+
+    .cv-btn {
+      display: block;
+      text-align: center;
+      border: 1px solid var(--ink);
+      padding: 9px 12px;
+      font-size: 0.6rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--ink);
+      transition: background .2s, color .2s;
+      margin-top: auto;
+    }
+    .cv-btn:hover { background: var(--ink); color: var(--bg); }
+
+    /* ───── MAIN ───── */
+    .main {
+      margin-left: var(--sidebar-w);
+      padding: 44px 32px 80px;
+    }
+
+    /* Showreel banner */
+    .banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--ink);
+      color: var(--bg);
+      padding: 16px 22px;
+      margin-bottom: 44px;
+      text-decoration: none;
+      transition: background .2s;
+    }
+    .banner:hover { background: #2a2a27; }
+
+    .banner-left {
+      font-family: 'EB Garamond', serif;
+      font-style: italic;
+      font-size: 1rem;
+    }
+
+    .banner-right {
+      font-size: 0.58rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    /* Section label */
+    .section-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .section-row .label { margin-bottom: 0; }
+    .section-row hr { flex: 1; border: none; border-top: 1px solid var(--border); }
+
+    /* ── 2-COLUMN GRID ── */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--gap);
+    }
+
+    .card {
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      background: #e6e1d8;
+    }
+
+    .card-media {
+      width: 100%;
+      aspect-ratio: 4/3;
+      background: linear-gradient(145deg, #e0dbd2 0%, #cdc7bc 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.6rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      overflow: hidden;
+      transition: transform .45s ease;
+    }
+
+    /* tall card */
+    .card.tall .card-media { aspect-ratio: 3/4; }
+
+    .card:hover .card-media { transform: scale(1.04); }
+
+    .card-media img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform .45s ease;
+    }
+
+    .card-caption {
+      padding: 9px 11px;
+      background: #fff;
+      border-top: 1px solid var(--border);
+    }
+
+    .card-title {
+      font-family: 'EB Garamond', serif;
+      font-size: 0.85rem;
+      color: var(--ink);
+    }
+
+    .card-year {
+      font-size: 0.65rem;
+      color: var(--muted);
+      margin-left: 3px;
+    }
+
+    .card-hover {
+      position: absolute;
+      inset: 0;
+      background: rgba(25,25,23,.07);
+      opacity: 0;
+      transition: opacity .3s;
+      pointer-events: none;
+    }
+    .card:hover .card-hover { opacity: 1; }
+
+    /* staggered fade-in */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .card { animation: fadeUp .5s ease both; }
+    .card:nth-child(1) { animation-delay: .04s; }
+    .card:nth-child(2) { animation-delay: .10s; }
+    .card:nth-child(3) { animation-delay: .16s; }
+    .card:nth-child(4) { animation-delay: .22s; }
+    .card:nth-child(5) { animation-delay: .28s; }
+    .card:nth-child(6) { animation-delay: .34s; }
+    .card:nth-child(7) { animation-delay: .40s; }
+    .card:nth-child(8) { animation-delay: .46s; }
+
+    /* ───── MOBILE HEADER ───── */
+    .mob-header {
+      display: none;
+      position: sticky;
+      top: 0;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 18px;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 20;
+    }
+    .mob-name {
+      font-family: 'EB Garamond', serif;
+      font-size: 1.15rem;
+    }
+    .burger {
+      background: none; border: none; cursor: pointer;
+      display: flex; flex-direction: column; gap: 5px; padding: 3px;
+    }
+    .burger span { display: block; width: 20px; height: 1px; background: var(--ink); }
+
+    /* drawer */
+    .overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(25,25,23,.35); z-index: 25;
+    }
+    .overlay.open { display: block; }
+
+    .drawer {
+      position: fixed;
+      top: 0; right: 0;
+      width: 270px; height: 100vh;
+      background: var(--bg);
+      border-left: 1px solid var(--border);
+      padding: 44px 24px 36px;
+      z-index: 30;
+      transform: translateX(100%);
+      transition: transform .3s ease;
+      display: flex; flex-direction: column;
+      overflow-y: auto;
+    }
+    .drawer.open { transform: translateX(0); }
+
+    .drawer-x {
+      position: absolute; top: 16px; right: 18px;
+      background: none; border: none;
+      font-size: 1.3rem; cursor: pointer; color: var(--muted);
+    }
+
+    /* ───── RESPONSIVE ───── */
+    @media (max-width: 680px) {
+      .sidebar    { display: none; }
+      .mob-header { display: flex; }
+      .drawer     { display: flex; }
+
+      .main {
+        margin-left: 0;
+        padding: 20px 14px 60px;
+      }
+
+      .banner {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+        margin-bottom: 28px;
+        padding: 14px 16px;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (min-width: 681px) and (max-width: 960px) {
+      :root { --sidebar-w: 190px; }
+      .main { padding: 36px 24px 60px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MOBILE HEADER -->
+  <header class="mob-header">
+    <span class="mob-name">Tu Nombre</span>
+    <button class="burger" onclick="openD()" aria-label="Menú">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+
+  <div class="overlay" id="ov" onclick="closeD()"></div>
+
+  <!-- MOBILE DRAWER -->
+  <nav class="drawer" id="dr">
+    <button class="drawer-x" onclick="closeD()">×</button>
+    <div class="name" style="font-size:1.5rem">Tu Nombre<br>Aquí</div>
+    <div class="role" style="margin-top:4px">Animadora 2D</div>
+    <ul class="nav">
+      <li><a href="#trabajos" onclick="closeD()">Portfolio</a></li>
+      <li><a href="#contacto" onclick="closeD()">Contacto</a></li>
+    </ul>
+    <div class="rule"></div>
+    <p class="label">Sobre mí</p>
+    <p class="bio">Animadora 2D con foco en personajes y narrativa visual. Me interesa contar historias a través del movimiento.</p>
+    <div class="rule"></div>
+    <p class="label" id="contacto">Contacto</p>
+    <ul class="contacts">
+      <li><a href="https://linkedin.com" target="_blank">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="20" height="20" rx="3"/><path d="M8 11v5M8 8v.01M12 16v-5m4 5v-3a2 2 0 00-4 0"/></svg>LinkedIn
+      </a></li>
+      <li><a href="mailto:tu@email.com">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 7l10 7 10-7"/></svg>tu@email.com
+      </a></li>
+      <li><a href="#showreel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="5,3 19,12 5,21"/></svg>Showreel
+      </a></li>
+    </ul>
+    <a href="#" class="cv-btn" style="margin-top:auto">↓ Descargar CV</a>
+  </nav>
+
+  <!-- DESKTOP SIDEBAR -->
+  <aside class="sidebar">
+    <div class="name">Tu Nombre<br>Aquí</div>
+    <div class="role">Animadora 2D</div>
+
+    <ul class="nav">
+      <li><a href="#trabajos">Portfolio</a></li>
+      <li><a href="#contacto2">Contacto</a></li>
+    </ul>
+
+    <div class="rule"></div>
+    <p class="label">Sobre mí</p>
+    <p class="bio">Animadora 2D con foco en personajes y narrativa visual. Me interesa contar historias a través del movimiento.</p>
+
+    <div class="rule"></div>
+    <p class="label" id="contacto2">Contacto</p>
+    <ul class="contacts">
+      <li><a href="https://linkedin.com" target="_blank">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="20" height="20" rx="3"/><path d="M8 11v5M8 8v.01M12 16v-5m4 5v-3a2 2 0 00-4 0"/></svg>LinkedIn
+      </a></li>
+      <li><a href="mailto:tu@email.com">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 7l10 7 10-7"/></svg>tu@email.com
+      </a></li>
+      <li><a href="#showreel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="5,3 19,12 5,21"/></svg>Showreel
+      </a></li>
+    </ul>
+
+    <a href="#" class="cv-btn">↓ Descargar CV</a>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <a href="#" id="showreel" class="banner">
+      <span class="banner-left">Ver showreel completo →</span>
+      <span class="banner-right">YouTube / Vimeo ↗</span>
+    </a>
+
+    <section id="trabajos">
+      <div class="section-row">
+        <span class="label">Trabajos</span>
+        <hr />
+      </div>
+
+      <div class="grid">
+
+        <!-- Reemplazá .card-media por <img src="tu.gif" alt="..."> cuando tengas los archivos -->
+
+        <div class="card">
+          <div class="card-media">gif 1</div>
+          <!-- <img class="card-media" src="proyecto1.gif" alt="Proyecto 1"> -->
+          <div class="card-caption">
+            <span class="card-title">Título del proyecto</span><span class="card-year">· 2025</span>
+          </div>
+          <div class="card-hover"></div>
+        </div>
+
+        <div class="card tall">
+          <div class="card-media">gif 2</div>
+          <div class="card-caption">
+            <span class="card-title">Título del proyecto</span><span class="card-year">· 2025</span>
+          </div>
+          <div class="card-hover"></div>
+        </div>
+
+        <div class="card tall">
+          <div class="card-media">gif 3</div>
+          <div class="card-caption">
+            <span class="card-title">Título del proyecto</span><span class="card-year">· 2024</span>
+          </div>
+          <div class="card-hover"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-media">gif 4</div>
+          <div class="card-caption">
+            <span class="card-title">Título del proyecto</span><span class="card-year">· 2024</span>
+          </div>
+          <div class="card-hover"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-media">gif 5</div>
+          <div class="card-caption">
+            <span class="card-title">Título del proyecto</span><span class="card-year">· 2023</span>
+          </div>
+          <div class="card-hover"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-media">gif 6</div>
+          <div class="card-caption">
+            <span class="card-title">Título del proyecto</span><span class="card-year">· 2023</span>
+          </div>
+          <div class="card-hover"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-media">gif 7</div>
+          <div class="card-caption">
+            <span class="card-title">Título del proyecto</span><span class="card-year">· 2022</span>
+          </div>
+          <div class="card-hover"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-media">gif 8</div>
+          <div class="card-caption">
+            <span class="card-title">Título del proyecto</span><span class="card-year">· 2022</span>
+          </div>
+          <div class="card-hover"></div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function openD()  {
+      document.getElementById('dr').classList.add('open');
+      document.getElementById('ov').classList.add('open');
+    }
+    function closeD() {
+      document.getElementById('dr').classList.remove('open');
+      document.getElementById('ov').classList.remove('open');
+    }
+  </script>
+
+</body>
+</html>
